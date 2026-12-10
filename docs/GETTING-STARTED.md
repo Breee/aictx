@@ -36,6 +36,7 @@ cp examples/prompts/*.md ~/.config/aictx/prompts/
 Edit the copied files:
 
 - `contexts/*.yaml`: replace `litellm.example.com` and `gitlab.example.com` with your hosts.
+- `contexts/gitlab.yaml`: GitLab serves MCP itself, so no local server is needed. Sign in once with `opencode mcp auth gitlab-mcp` after the first switch.
 - `base.jsonc`: the shared model aliases, permissions and default MCP servers.
 
 Nothing in your live opencode config changes until you switch.
@@ -77,7 +78,7 @@ The examples cover four jobs. Each one overrides only what differs from `base.js
 
 | Context     | Agent      | MCP server          | Model        | Notes                                   |
 |-------------|------------|---------------------|--------------|-----------------------------------------|
-| `gitlab`    | `reviewer` | gitlab              | expert       | reviews MRs and pipelines               |
+| `gitlab`    | `reviewer` | GitLab, built in (`/api/v4/mcp`) | expert | reviews MRs and pipelines, sign in with `opencode mcp auth gitlab-mcp` |
 | `k8s-operator` | `operator` | kubernetes       | expert       | asks before every change                |
 | `grafana`   | `monitor`  | grafana             | economy      | PromQL first, no dashboard edits        |
 | `k8s-read`  | `reader`   | kubernetes `--read-only` | economy | get, describe and logs only           |

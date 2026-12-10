@@ -5,13 +5,10 @@ provider:
     auth: lite          # token from `aictx login gitlab`
 overrides:
   mcp:
-    gitlab:
-      type: local
-      command: ["npx", "-y", "@modelcontextprotocol/server-gitlab"]
-      enabled: true
-      environment:
-        GITLAB_API_URL: https://gitlab.example.com/api/v4
-        GITLAB_PERSONAL_ACCESS_TOKEN: "{file:~/.passage/aictx/gitlab.token}"
+    gitlab-mcp:
+      type: remote                             # the GitLab instance serves MCP itself
+      url: https://gitlab.example.com/api/v4/mcp
+      enabled: true                            # sign in once: opencode mcp auth gitlab-mcp
   instructions:
     - ~/.config/aictx/prompts/gitlab-developer.md
   agent:
