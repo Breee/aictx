@@ -1,0 +1,3 @@
+# aictx workspace. base is the shared opencode config, target is what opencode reads.
+base: base.jsonc
+target: ~/.config/opencode/opencode.jsonc

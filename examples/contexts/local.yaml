@@ -1,0 +1,5 @@
+description: local LiteLLM gateway 
+provider:
+  litellm:
+    base_url: http://litellm.localhost/v1
+    auth: lite
