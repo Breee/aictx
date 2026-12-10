@@ -1,6 +1,7 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "model": "litellm/economy",
+  "small_model": "litellm/economy",
   "enabled_providers": ["litellm"],
   "provider": {
     "litellm": {
@@ -8,7 +9,7 @@
       "name": "LiteLLM",
       "options": {
         "baseURL": "http://localhost:4000/v1",
-        "apiKey": "{file:~/.passage/litellm_key}"
+        "apiKey": "{file:~/.passage/aictx/local.token}"
       },
       "models": {
         "economy": { "name": "economy" },
@@ -16,7 +17,18 @@
       }
     }
   },
+  "permission": {
+    "bash": {
+      "*": "ask",
+      "git status*": "allow",
+      "git diff*": "allow",
+      "git log*": "allow",
+      "git commit -a*": "deny",
+      "git add -A*": "deny",
+      "git add .": "deny"
+    }
+  },
   "mcp": {
-    "playwright": { "type": "local", "command": ["npx", "@playwright/mcp@latest"], "enabled": true }
+    "playwright": { "type": "local", "command": ["npx", "@playwright/mcp@latest"], "enabled": false }
   }
 }

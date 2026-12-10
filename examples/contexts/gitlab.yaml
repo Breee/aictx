@@ -1,0 +1,22 @@
+description: "GitLab development: MRs, pipelines, code review"
+provider:
+  litellm:
+    base_url: https://litellm.example.com/v1
+    auth: lite          # token from `aictx login gitlab`
+overrides:
+  mcp:
+    gitlab:
+      type: local
+      command: ["npx", "-y", "@modelcontextprotocol/server-gitlab"]
+      enabled: true
+      environment:
+        GITLAB_API_URL: https://gitlab.example.com/api/v4
+        GITLAB_PERSONAL_ACCESS_TOKEN: "{file:~/.passage/aictx/gitlab.token}"
+  instructions:
+    - ~/.config/aictx/prompts/gitlab-developer.md
+  agent:
+    reviewer:
+      mode: primary
+      description: Reviews merge requests and pipelines
+      prompt: "{file:~/.config/aictx/prompts/gitlab-developer.md}"
+      model: litellm/expert

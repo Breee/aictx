@@ -1,0 +1,25 @@
+description: "Kubernetes read-only: debugging and reports"
+provider:
+  litellm:
+    base_url: https://litellm.example.com/v1
+    auth: lite          # token from `aictx login k8s-read`
+overrides:
+  mcp:
+    kubernetes:
+      type: local
+      command: ["npx", "-y", "kubernetes-mcp-server", "--read-only"]
+      enabled: true
+  instructions:
+    - ~/.config/aictx/prompts/k8s-reader.md
+  agent:
+    reader:
+      mode: primary
+      description: Read-only cluster inspection
+      prompt: "{file:~/.config/aictx/prompts/k8s-reader.md}"
+      model: litellm/economy
+      permission:
+        bash:
+          "*": deny
+          "kubectl get*": allow
+          "kubectl describe*": allow
+          "kubectl logs*": allow

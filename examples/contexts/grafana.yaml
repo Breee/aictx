@@ -1,0 +1,22 @@
+description: "Grafana monitoring: dashboards, alerts, PromQL"
+provider:
+  litellm:
+    base_url: https://litellm.example.com/v1
+    auth: lite          # token from `aictx login grafana`
+overrides:
+  mcp:
+    grafana:
+      type: local
+      command: ["uvx", "mcp-grafana"]
+      enabled: true
+      environment:
+        GRAFANA_URL: https://grafana.example.com
+        GRAFANA_API_KEY: "{file:~/.passage/aictx/grafana.token}"
+  instructions:
+    - ~/.config/aictx/prompts/grafana-monitoring.md
+  agent:
+    monitor:
+      mode: primary
+      description: Answers monitoring questions with PromQL and dashboards
+      prompt: "{file:~/.config/aictx/prompts/grafana-monitoring.md}"
+      model: litellm/economy

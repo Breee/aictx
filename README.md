@@ -4,6 +4,10 @@
 remote one. It writes the opencode config for the chosen context and refreshes the
 LiteLLM token through [`lite`](https://docs.litellm.ai) when needed.
 
+New here? Start with [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md): it covers installing `lite`
+with uniget, setting up a workspace, and example contexts for GitLab, Kubernetes operations,
+Grafana and read-only Kubernetes.
+
 ## Install
 
 Download a binary from the GitHub releases (linux and darwin, amd64 and arm64), or
@@ -13,7 +17,8 @@ build from source:
 make build          # writes bin/aictx
 ```
 
-`lite` must be on your PATH for contexts that use `auth: lite`.
+`lite` must be on your PATH for contexts that use `auth: lite`. Install it with
+`uniget install lite`.
 
 ## Workspace
 

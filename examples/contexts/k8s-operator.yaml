@@ -1,0 +1,25 @@
+description: "Kubernetes operator: manifests, rollouts, approved changes"
+provider:
+  litellm:
+    base_url: https://litellm.example.com/v1
+    auth: lite          # token from `aictx login k8s-operator`
+overrides:
+  mcp:
+    kubernetes:
+      type: local
+      command: ["npx", "-y", "kubernetes-mcp-server"]
+      enabled: true
+  instructions:
+    - ~/.config/aictx/prompts/k8s-operator.md
+  agent:
+    operator:
+      mode: primary
+      description: Operates clusters with approval before every change
+      prompt: "{file:~/.config/aictx/prompts/k8s-operator.md}"
+      model: litellm/expert
+      permission:
+        bash:
+          "*": ask
+          "kubectl get*": allow
+          "kubectl describe*": allow
+          "kubectl delete*": deny
