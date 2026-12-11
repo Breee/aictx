@@ -10,10 +10,24 @@ Grafana and read-only Kubernetes.
 
 ## Install
 
-Download a binary from the GitHub releases (linux and darwin, amd64 and arm64), or
-build from source:
+Download the release for your platform (linux or darwin, amd64 or arm64) from
+[GitHub releases](https://github.com/Breee/aictx/releases):
 
 ```bash
+VERSION=v0.2.0
+OS=linux        # or darwin
+ARCH=amd64      # or arm64
+curl -fsSL -o aictx.tar.gz \
+  "https://github.com/Breee/aictx/releases/download/${VERSION}/aictx_${OS}_${ARCH}.tar.gz"
+tar xzf aictx.tar.gz
+install -m 0755 aictx ~/.local/bin/aictx   # or any directory on your PATH
+aictx version
+```
+
+Or build from source (needs Go 1.26+):
+
+```bash
+git clone https://github.com/Breee/aictx && cd aictx
 make build          # writes bin/aictx
 ```
 
