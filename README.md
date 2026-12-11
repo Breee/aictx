@@ -36,9 +36,9 @@ make build          # writes bin/aictx
 
 ## Workspace
 
-aictx reads its workspace from `$AICTX_DIR`, or `~/.config/aictx` when that is unset.
-The current directory is never used, so running aictx from a sample folder can't pick
-up the wrong config.
+aictx reads its workspace from `$AICTX_DIR`, then `./aictx` (a repo checkout),
+then `~/.config/aictx`. A directory only counts if it holds an `aictx.yaml`, so
+a stray folder named `aictx` is never picked up by accident.
 
 ```
 ~/.config/aictx/
