@@ -34,7 +34,10 @@ Flags for use:
   -n, --dry-run               print the diff, write nothing
 
 Environment:
-  AICTX_DIR   aictx workspace directory (default: ~/.config/aictx)
+  AICTX_DIR   aictx workspace directory
+
+Workspace lookup order: $AICTX_DIR, then ./aictx (a repo checkout), then
+~/.config/aictx. A directory only counts if it holds an aictx.yaml.
 `
 
 func main() {
@@ -87,10 +90,11 @@ func run(args []string) error {
 	return fmt.Errorf("unknown command %q (see aictx help)", args[0])
 }
 
-// workspace finds the aictx directory: $AICTX_DIR, else ~/.config/aictx. The current directory is never used,
-// so a switch from any folder (such as examples/) cannot pick up a sample workspace.
+// workspace finds the aictx directory: $AICTX_DIR, then ./aictx (a repo
+// checkout), then ~/.config/aictx. A directory only counts if it holds an
+// aictx.yaml, so a stray folder named aictx is never picked up by accident.
 func workspace() (*cfg.Workspace, error) {
-	candidates := []string{os.Getenv("AICTX_DIR")}
+	candidates := []string{os.Getenv("AICTX_DIR"), "aictx"}
 	if home, err := os.UserHomeDir(); err == nil {
 		candidates = append(candidates, filepath.Join(home, ".config", "aictx"))
 	}
@@ -102,5 +106,5 @@ func workspace() (*cfg.Workspace, error) {
 			return cfg.Load(d)
 		}
 	}
-	return nil, fmt.Errorf("no aictx.yaml found in ~/.config/aictx: create it or set AICTX_DIR")
+	return nil, fmt.Errorf("no aictx.yaml found in $AICTX_DIR, ./aictx, or ~/.config/aictx: create it or set AICTX_DIR")
 }
