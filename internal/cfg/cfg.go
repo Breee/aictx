@@ -109,6 +109,13 @@ func (w *Workspace) Build(name string) ([]byte, error) {
 	}
 
 	for pn, p := range c.Provider {
+		prov := getMap(base, "provider", pn)
+		if _, ok := prov["npm"]; !ok {
+			prov["npm"] = "@ai-sdk/openai-compatible"
+		}
+		if _, ok := prov["name"]; !ok {
+			prov["name"] = pn + " (" + name + ")"
+		}
 		opts := getMap(base, "provider", pn, "options")
 		if p.BaseURL != "" {
 			opts["baseURL"] = p.BaseURL
@@ -122,18 +129,27 @@ func (w *Workspace) Build(name string) ([]byte, error) {
 			keyFile = Expand(p.APIKeyFile)
 			opts["apiKey"] = "{file:" + p.APIKeyFile + "}"
 		}
-		// Add every model the server serves (e.g. Bedrock on corewire), keeping
-		// the base's own entries. Unreachable server: keep the base list.
+		// The server is the source of truth: list exactly what it serves.
+		// Unreachable server: keep the base list (if any).
 		if p.BaseURL != "" && keyFile != "" && !w.Offline {
 			if ids, err := FetchModels(p.BaseURL, keyFile); err == nil {
-				models := getMap(base, "provider", pn, "models")
+				models := map[string]any{}
 				for _, id := range ids {
-					if _, ok := models[id]; !ok {
-						models[id] = map[string]any{"name": id}
-					}
+					models[id] = map[string]any{"name": id}
 				}
+				getMap(base, "provider", pn)["models"] = models
 			}
 		}
+	}
+	// A gateway context shows only its gateway providers; without providers
+	// opencode keeps its default providers (opencode, Copilot, ...).
+	if len(c.Provider) > 0 {
+		names := make([]any, 0, len(c.Provider))
+		for pn := range c.Provider {
+			names = append(names, pn)
+		}
+		sort.Slice(names, func(i, j int) bool { return names[i].(string) < names[j].(string) })
+		base["enabled_providers"] = names
 	}
 	for mn, v := range c.MCP {
 		getMap(base, "mcp", mn)["enabled"] = v == "enable"
