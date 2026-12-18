@@ -13,6 +13,14 @@ import (
 )
 
 func TestInitChecksToken(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	tokenPath := cfg.TokenPath("corewire")
+	if err := os.MkdirAll(filepath.Dir(tokenPath), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(tokenPath, []byte("expired"), 0o600); err != nil {
+		t.Fatal(err)
+	}
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "expired", http.StatusUnauthorized)
 	}))
@@ -26,7 +34,7 @@ func TestInitChecksToken(t *testing.T) {
 	msg := newModel(ws).Init()()
 	checked, ok := msg.(tokenChecked)
 	if !ok || !cfg.NotLoggedIn(checked.err) {
-		t.Fatalf("want invalid-token result, got %#v", msg)
+		t.Fatalf("want invalid-token result, got %#v (error: %v)", msg, checked.err)
 	}
 }
 
