@@ -119,7 +119,10 @@ prompt.
   `~/.local/share/aictx/lite/<context>/`. `lite` keeps one session per user, so sharing it
   would let a login for one server evict another's session.
 - A switch first checks the stored token against the server. `lite` runs only when that
-  check fails, because `lite` takes about 3 seconds per call.
+  check fails, because `lite` takes about 3 seconds per call. The token returned by `lite`
+  is checked with the server too, so a stale cached token cannot pass as a successful refresh.
+- The picker checks token validity on startup and shows invalid tokens next to their context.
+  Selecting the current context refreshes its token even when the generated config is unchanged.
 
 ## Model lists
 

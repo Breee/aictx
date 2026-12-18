@@ -44,6 +44,17 @@ var ErrNotLoggedIn = errors.New("not logged in")
 // NotLoggedIn reports whether err means the context needs `aictx login`.
 func NotLoggedIn(err error) bool { return errors.Is(err, ErrNotLoggedIn) }
 
+// CheckToken verifies the stored token with the server without refreshing it.
+func CheckToken(context, baseURL, tokenPath string) error {
+	if _, err := FetchModels(baseURL, tokenPath); err != nil {
+		if NotLoggedIn(err) {
+			return fmt.Errorf("token is no longer valid: run `aictx login %s`: %w", context, err)
+		}
+		return fmt.Errorf("cannot check token: %w", err)
+	}
+	return nil
+}
+
 func RefreshToken(context, baseURL string) error {
 	// Fast path: the stored token still works, so skip `lite` (about 3s per call).
 	if _, err := FetchModels(baseURL, TokenPath(context)); err == nil {
@@ -72,6 +83,12 @@ func RefreshToken(context, baseURL string) error {
 	}
 	tmp := path + ".tmp"
 	if err := os.WriteFile(tmp, []byte(tok), 0o600); err != nil {
+		return err
+	}
+	// lite may return a cached token without checking it. Accept only a token
+	// the server accepts; otherwise preserve the previous file and require login.
+	if err := CheckToken(context, baseURL, tmp); err != nil {
+		_ = os.Remove(tmp)
 		return err
 	}
 	return os.Rename(tmp, path)

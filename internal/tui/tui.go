@@ -34,13 +34,19 @@ type model struct {
 	active    string
 	issues    map[string][]string
 	status    string
-	done      bool
+	tokenErr  map[string]error
 	width     int
 	confirm   bool // waiting for y/n before the one-time takeover
 	pending   bool // takeOver to reuse when retrying after login
 	loginName string
 	result    string // success message, printed after the picker closes
 	quitting  bool
+}
+
+// tokenChecked reports whether the server accepts a context's current token.
+type tokenChecked struct {
+	name string
+	err  error
 }
 
 // loginDone is sent when the `aictx login` subprocess exits.
@@ -70,7 +76,7 @@ func Run(ws *cfg.Workspace) error {
 }
 
 func newModel(ws *cfg.Workspace) model {
-	m := model{ws: ws, active: cfg.ReadActive(), issues: map[string][]string{}}
+	m := model{ws: ws, active: cfg.ReadActive(), issues: map[string][]string{}, tokenErr: map[string]error{}}
 	for _, n := range ws.Names {
 		m.issues[n] = ws.Validate(n)
 	}
@@ -89,10 +95,34 @@ func (m model) selected() string {
 	return m.ws.Names[m.cursor]
 }
 
-func (m model) Init() tea.Cmd { return nil }
+func (m model) Init() tea.Cmd {
+	var checks []tea.Cmd
+	for _, name := range m.ws.Names {
+		if m.ws.Contexts[name].NeedsLiteToken() {
+			checks = append(checks, checkTokenCmd(m.ws, name))
+		}
+	}
+	return tea.Batch(checks...)
+}
+
+func checkTokenCmd(ws *cfg.Workspace, name string) tea.Cmd {
+	return func() tea.Msg {
+		var err error
+		for _, p := range ws.Contexts[name].Provider {
+			if p.Auth == "lite" {
+				err = cfg.CheckToken(name, p.BaseURL, cfg.TokenPath(name))
+				break
+			}
+		}
+		return tokenChecked{name: name, err: err}
+	}
+}
 
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
+	case tokenChecked:
+		m.tokenErr[msg.name] = msg.err
+		return m, nil
 	case loginDone:
 		m.loginName = ""
 		if msg.err != nil {
@@ -175,6 +205,7 @@ func (m model) apply(takeOver bool) model {
 		m.status = badStyle.Render(err.Error())
 		return m
 	}
+	m.tokenErr[n] = nil
 	if err := cfg.WriteActive(n); err != nil {
 		m.status = badStyle.Render(err.Error())
 		return m
@@ -216,6 +247,17 @@ func (m model) View() tea.View {
 		flag := ""
 		if len(m.issues[n]) > 0 {
 			flag = badStyle.Render("  ! cannot switch")
+		}
+		if err, checked := m.tokenErr[n]; checked {
+			if err == nil {
+				flag += okStyle.Render("  ✓ token valid")
+			} else if cfg.NotLoggedIn(err) {
+				flag += badStyle.Render("  ! token invalid; enter to log in")
+			} else {
+				flag += badStyle.Render("  ! " + err.Error())
+			}
+		} else if c := m.ws.Contexts[n]; c.NeedsLiteToken() {
+			flag += mutedStyle.Render("  checking token…")
 		}
 		c := m.ws.Contexts[n]
 		fmt.Fprintf(&b, "%s%s%s %s%s\n", cursor, mark, name, mutedStyle.Render(c.BaseURL()), flag)

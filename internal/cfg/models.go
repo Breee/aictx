@@ -29,6 +29,9 @@ func FetchModels(baseURL, tokenPath string) ([]string, error) {
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
+		if resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden {
+			return nil, fmt.Errorf("fetch models from %s: HTTP %d: %w", baseURL, resp.StatusCode, ErrNotLoggedIn)
+		}
 		return nil, fmt.Errorf("fetch models from %s: HTTP %d", baseURL, resp.StatusCode)
 	}
 	var body struct {

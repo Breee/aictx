@@ -57,33 +57,31 @@ func (w *Workspace) Managed() bool {
 // The target is never edited in place: the file is replaced atomically.
 func Apply(ws *Workspace, name string, opts ApplyOpts) (ApplyResult, error) {
 	w := ws
-	gen, err := w.Build(name)
-	if err != nil {
-		return ApplyResult{}, err
-	}
 	target := Expand(w.Root.Target)
 	res := ApplyResult{Target: target}
 
 	info, lerr := os.Lstat(target)
 	managed := w.Managed()
-
+	if !opts.DryRun {
+		if !managed && !opts.TakeOver {
+			return res, ErrUnmanaged
+		}
+		// Refresh before building: an expired token must not make Build omit the
+		// server's model list. This also runs when the selected context is active.
+		if c, ok := w.Contexts[name]; ok && c.NeedsLiteToken() {
+			if err := w.RefreshLiteTokens(name); err != nil {
+				return res, err
+			}
+		}
+	}
+	gen, err := w.Build(name)
+	if err != nil {
+		return ApplyResult{}, err
+	}
 	current, _ := os.ReadFile(target)
 	res.Diff = LineDiff(string(current), string(gen))
 	res.Changed = string(current) != string(gen)
-	if opts.DryRun {
-		return res, nil
-	}
-	if !managed && !opts.TakeOver {
-		return res, ErrUnmanaged
-	}
-	// Refresh tokens on every switch, even when the file is unchanged, so a switch
-	// always leaves opencode with a valid token.
-	if w.Contexts[name].NeedsLiteToken() {
-		if err := w.RefreshLiteTokens(name); err != nil {
-			return res, err
-		}
-	}
-	if !res.Changed {
+	if opts.DryRun || !res.Changed {
 		return res, nil
 	}
 
