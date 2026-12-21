@@ -106,7 +106,14 @@ func LiteCommand(context string, args ...string) *exec.Cmd {
 	home := LiteHome(context)
 	_ = os.MkdirAll(filepath.Join(home, ".litellm"), 0o700)
 	cmd := exec.Command("lite", args...)
-	cmd.Env = append(os.Environ(), "HOME="+home)
+	// Keep the XDG config path on the real user config: xdg-open reads the default
+	// browser from there, and with HOME overridden it would fall back to the distro
+	// defaults (Firefox on Ubuntu).
+	xdgConfig := os.Getenv("XDG_CONFIG_HOME")
+	if xdgConfig == "" {
+		xdgConfig = Expand("~/.config")
+	}
+	cmd.Env = append(os.Environ(), "HOME="+home, "XDG_CONFIG_HOME="+xdgConfig)
 	return cmd
 }
 

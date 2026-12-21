@@ -117,3 +117,22 @@ func TestApplyUnchangedContextRefreshesToken(t *testing.T) {
 		t.Fatalf("token = %q, want fresh", got)
 	}
 }
+
+func TestLiteCommandKeepsRealXDGConfig(t *testing.T) {
+	realHome := t.TempDir()
+	t.Setenv("HOME", realHome)
+	t.Setenv("XDG_CONFIG_HOME", "")
+	cmd := LiteCommand("ctx")
+	env := map[string]string{}
+	for _, kv := range cmd.Env {
+		if k, v, ok := strings.Cut(kv, "="); ok {
+			env[k] = v
+		}
+	}
+	if env["HOME"] != LiteHome("ctx") {
+		t.Fatalf("HOME = %q, want per-context %q", env["HOME"], LiteHome("ctx"))
+	}
+	if want := filepath.Join(realHome, ".config"); env["XDG_CONFIG_HOME"] != want {
+		t.Fatalf("XDG_CONFIG_HOME = %q, want %q", env["XDG_CONFIG_HOME"], want)
+	}
+}
