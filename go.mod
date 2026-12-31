@@ -3,7 +3,7 @@ module github.com/Breee/aictx
 go 1.26.3
 
 require (
-	charm.land/bubbletea/v2 v2.3.0
+	charm.land/bubbletea/v2 v2.4.2
 	charm.land/lipgloss/v2 v2.1.2
 	gopkg.in/yaml.v3 v3.0.1
 )
